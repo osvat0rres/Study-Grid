@@ -168,7 +168,7 @@ function Home() {
                             )}
                         </div>
                     )}
-                    <button className="real-quiz-button" 
+                    <button className="reset-quiz-button" 
                             onClick={() => { 
                                 setSelectedAnswer(""); 
                                 setSubmitted(false);
