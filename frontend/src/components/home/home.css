@@ -565,11 +565,24 @@ html {
 }
 
 
-/* Respect reduced-motion preferences */
+/* 
+    CSS  accessibility feature. It detects whether a visitor has enanble
+    the Reduce Motion setting on their computer or device
+
+    "prefers-reduced-motion" check the visitors device accessibility settings
+
+    .home-page * - All elements inside the homepage
+    .home-page *::before, - all ::before pseudo-code
+    .home-page *::after  - all ::after pseudo-code
+
+
+
+*/
 @media (prefers-reduced-motion: reduce) {
     .home-page *,
     .home-page *::before,
     .home-page *::after {
+        /* This selects the animations  */
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
