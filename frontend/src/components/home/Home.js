@@ -116,6 +116,8 @@ function Home() {
 
                     <div className="sample-quiz-options"> 
                        
+                       {/* The map function will loops though the four answer choices and create
+                            a button */}
                         {["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"].map(
                             (option) => (
                                 <button
@@ -134,6 +136,7 @@ function Home() {
                         )}
                     </div>
                     <button className="check-answer-button"
+                            // disabled - prevents checking an answer before selecting each one
                             disabled={!selectedAnswer}
                             onClick={() => setSubmitted(true)}
                     >
