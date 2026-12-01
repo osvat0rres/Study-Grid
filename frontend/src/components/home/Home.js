@@ -1,9 +1,17 @@
 
-import React from "react";
+import React, {useState} from "react";
 import { Link } from "react-router-dom";
 import "./home.css";
 
+
+
 function Home() {
+
+    // Store the answer selected by the visitor
+    const [selectedAnswer, setSelectedAnswer] = useState("");
+
+    //Track wether the visitor submitted their ansewer
+    const [submitted, setSubmitted] = useState(false);
 
     return (
         <main className="home-page">
@@ -84,6 +92,97 @@ function Home() {
                 </div>
 
             </section>
+
+            {/* Interactive Sampel Quiz */}
+            <section className="sample-quiz-section">
+                
+                <div className="section-heading">
+                    <span>TRY IT YOURSELF</span>
+                    <h2>Experience AI-powered learning.</h2>
+                    <p>Answer a simple question to see hw study grids works.</p>
+                </div>
+
+                <div className="sample-quiz-card">
+
+                    <div className="sample-quiz-header">
+                        <span>🧠 BIOLOGY</span>
+                        <span>QUESTION 1 OF 1</span>
+                    </div>
+
+                    <h3>
+                        What do plants asbsord from the atmosphere during 
+                        photosysnthesis? 
+                    </h3>
+
+                    <div className="sample-quiz-options"> 
+                       
+                        {["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"].map(
+                            (option) => (
+                                <button
+                                    key={option}
+                                    className={`sample-option ${
+                                        selectedAnswer === option ? "selected" : ""
+                                    }`}
+                                    onClick={() => {
+                                        setSelectedAnswer(option);
+                                        setSubmitted(false);
+                                    }}
+                                >
+                                    {option}
+                                </button>
+                            )
+                        )}
+                    </div>
+                    <button className="check-answer-button"
+                            disabled={!selectedAnswer}
+                            onClick={() => setSubmitted(true)}
+                    >
+                        Check Answer
+                    </button>
+
+                  {submitted && (
+                        <div className={`quiz-feedback ${
+                            selectedAnswer === "Carbon dioxide" ? "correct" : "incorrect"
+                        }`}>
+                            {selectedAnswer === "Carbon dioxide" ? (
+                                <>
+                                    <strong>Correct! Great job! 🎉</strong>
+                                    <p>
+                                        Plants absorb carbon dioxide and use it,
+                                        along with water and light energy, to
+                                        produce glucose.
+                                    </p>
+                                </>
+                            ) : (
+                                <>
+                                    <strong>Not quite! Try again.</strong>
+                                    <p>
+                                        The correct answer is Carbon dioxide.
+                                        Remember, plants use carbon dioxide
+                                        during photosynthesis.
+                                    </p>
+                                </>
+                            )}
+                        </div>
+                    )}
+                    <button className="real-quiz-button" 
+                            onClick={() => { 
+                                setSelectedAnswer(""); 
+                                setSubmitted(false);
+                            }}
+                        >
+                        Reset Quiz
+                    </button>
+                </div>
+            
+            </section>
+
+
+
+
+
+
+
 
             {/* Features Section */}
             <section className="features-section" id="features">
