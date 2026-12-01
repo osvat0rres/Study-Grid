@@ -180,13 +180,6 @@ function Home() {
             
             </section>
 
-
-
-
-
-
-
-
             {/* Features Section */}
             <section className="features-section" id="features">
 
