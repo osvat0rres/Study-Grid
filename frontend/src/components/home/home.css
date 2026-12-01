@@ -447,6 +447,14 @@ html {
    ANIMATIONS
 ============================== */
 
+
+/* 
+    @keyframes define the custome animation. Think of the @keyframes
+    as in instruction that tells css how an element should change from 
+    one state to another over time
+*/
+
+/* floating card  */
 @keyframes floatCard {
     0%, 100% {
         transform: translateY(0);
@@ -457,6 +465,7 @@ html {
     }
 }
 
+/* heading "Study Smarter Learn Faster" */
 @keyframes fadeInUp {
     from {
         opacity: 0;
