@@ -4,6 +4,10 @@ from .models import User
 
 
 class UserSerializer(serializers.ModelSerializer):
+    
+    first_name = serializers.CharField(required=True)
+    last_name = serializers.CharField(required=True)
+    
     password = serializers.CharField(
         write_only=True,
         min_length=8
@@ -11,10 +15,12 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "password"]
+        fields = ["id", "first_name","last_name", "username", "email", "password"]
 
     def create(self, validated_data):
         return User.objects.create_user(
+            first_name=validated_data["first_name"],
+            last_name=validated_data["last_name"],
             username=validated_data["username"],
             email=validated_data.get("email", ""),
             password=validated_data["password"],
