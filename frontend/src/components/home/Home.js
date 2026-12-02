@@ -93,7 +93,7 @@ function Home() {
 
             </section>
 
-            {/* Interactive Sampel Quiz */}
+            {/* Interactive Sample Quiz */}
             <section className="sample-quiz-section">
                 
                 <div className="section-heading">
@@ -106,8 +106,21 @@ function Home() {
 
                     <div className="sample-quiz-header">
                         <span>🧠 BIOLOGY</span>
-                        <span>QUESTION 1 OF 1</span>
+                        <span>{submitted ? "COMPLETED" : "QUIESTION 1 OF 1"}</span>
                     </div>
+
+                    {/* Quiz progress
+                        Ether 0% or 100% */}
+                    <div className="sample-progress-track">
+                        <div className={`sample-progress-fill ${
+                                submitted ? "completed" : ""
+                                }`}>
+                            </div>
+                    </div>
+                    <p className="sample-progress-text">
+                            {submitted ? "100% completed" : "0% completed"}
+                    </p>
+
 
                     <h3>
                         What do plants asbsord from the atmosphere during 
