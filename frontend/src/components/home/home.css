@@ -751,3 +751,25 @@ html {
         font-size: 10px;
     }
 }
+
+
+/*
+    This turn the answer ether red if is wrong or 
+    green if is correct
+*/
+
+/* Correct answer */
+.sample-option.correct-answer {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #047857;
+    font-weight: 600;
+}
+
+/* Incorrect selected answer */
+.sample-option.incorrect-answer {
+    border-color: #ef4444;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-weight: 600;
+}

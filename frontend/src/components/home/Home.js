@@ -121,9 +121,17 @@ function Home() {
                         {["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"].map(
                             (option) => (
                                 <button
+
+                                    //This code turn the answer either red if is wrong or green if is correct
                                     key={option}
                                     className={`sample-option ${
                                         selectedAnswer === option ? "selected" : ""
+                                    } ${ 
+                                        submitted && option === "Carbon dioxide" ? "correct-answer" : "" 
+                                    } ${
+                                        submitted &&
+                                        selectedAnswer === option &&
+                                        selectedAnswer !== "Carbon dioxide" ? "incorrect-answer" : ""
                                     }`}
                                     onClick={() => {
                                         setSelectedAnswer(option);
