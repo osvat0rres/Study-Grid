@@ -7,6 +7,8 @@ function Register() {
 
     // Inital state of  variables
     const [formData, setFormData] = useState({
+        first_name: "",
+        last_name: "",
         username: "",
         email: "",
         password: ""
@@ -61,6 +63,8 @@ function Register() {
             */ 
             setMessage("Account create successfully!");
             setFormData({
+                first_name: "",
+                last_name: "",
                 username: "",
                 email: "",
                 password: "",
@@ -148,6 +152,14 @@ function Register() {
 
                 <form onSubmit={handleSubmit}>
 
+                    <label>First name</label>
+                    <input type="text" name="first_name" value={formData.first_name}
+                            onChange={handleChange} placeholder="Enter your first name" required/>
+                    
+                    <label>Last name</label>
+                    <input type="text" name="last_name" value={formData.last_name}
+                            onChange={handleChange} placeholder="Enter your last name" required/>
+
                     <label>Username</label>
                     <input type="text" name="username" value={formData.username}
                         onChange={handleChange} placeholder="Enter your username" required/>
@@ -159,7 +171,7 @@ function Register() {
                     <label>Password</label>
                     <input
                         type="password" name="password" value={formData.password}
-                        onChange={handleChange} placeholder="Create a password" minLength={8} register />
+                        onChange={handleChange} placeholder="Create a password" minLength={8} required />
                     <button type="submit" disabled={loading}>
                         {loading ? "Creating Account..." : "Create Account"}
                     </button>

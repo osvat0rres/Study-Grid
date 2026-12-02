@@ -5,12 +5,23 @@ const api = axios.create({
     baseURL: "http://127.0.0.1:8000/api/",
 });
 
-// Attach the access token to every API request
+// Attach the access token only to protected API requests
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("access");
 
-        if (token) {
+        // These endpoints do not require an access token
+        const publicUrls = [
+            "users/register/",
+            "users/login/",
+            "users/token/refresh/"
+        ];
+
+        const isPublicUrl = publicUrls.some((url) =>
+            config.url?.includes(url)
+        );
+
+        if (token && !isPublicUrl) {
             config.headers.Authorization = `Bearer ${token}`;
         }
 
@@ -50,7 +61,7 @@ api.interceptors.response.use(
             try {
                 // Ask Django for a new access token
                 const response = await axios.post(
-                    "http://127.0.0.1:8000/api/token/refresh/",
+                    "http://127.0.0.1:8000/api/users/token/refresh/",
                     {
                         refresh: refreshToken,
                     }
