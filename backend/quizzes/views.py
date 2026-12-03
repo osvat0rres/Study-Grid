@@ -83,9 +83,7 @@ class QuizViewSet(viewsets.ModelViewSet):
         # Ask Ollama to generate the questions.
         try:
             questions_data = generate_quiz_questions(
-                source_text,
-                num_questions=num_questions,
-            )
+                source_text)
         except (ValueError, RuntimeError) as exc:
             return Response(
                 {"error": str(exc)},
