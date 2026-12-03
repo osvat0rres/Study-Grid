@@ -1,4 +1,3 @@
-
 # converts JSON text into python objects and help you code read the AI's
 import json
 # provide regular expression, which can help niormalize answer by removing punctuation and other difference
@@ -21,23 +20,35 @@ def normalize_answer(text):
     """
     return re.sub(r"[^a-z0-9]+", "", text.casefold())
 
+def get_questions_count(source_text):
+    '''
+        Determine the number if quiz questions based on note lenght
+    '''
+    word_count = len(source_text.split())
+    
+    if word_count <= 500:
+        return 3 
+    elif word_count <= 1000:
+        return 5
+    elif word_count <= 2500:
+        return 10
+    elif word_count <= 5000:
+        return 15
+    else:
+        return 20
+    
+
 
 def generate_quiz_questions_once(source_text, num_questions=5):
     """
     Generate multiple-choice questions from study notes using Ollama.
-
-    Returns a list of validated question dictionaries.
-    Each question contains:
-        - question_text
-        - choices
-        - correct_answer
-        - explanation
     """
 
     # Validate the input notes.
     if not isinstance(source_text, str) or not source_text.strip():
         raise ValueError("The study notes do not contain any text.")
 
+    # Validate the requested number of questions.
     if not isinstance(num_questions, int) or not 1 <= num_questions <= 20:
         raise ValueError("The number of questions must be between 1 and 20.")
     
@@ -280,30 +291,38 @@ STUDY NOTES:
 
     return questions
 
-def generate_quiz_questions(source_text, num_questions=5):
-    """
-    Generate a quiz and retry if the AI produces invalid questions.
-    """
-
+def generate_quiz_questions(source_text):
+    '''
+        Generate a quiz and retry if the AI produces invalid questions
+    '''
+    
+    # Validate the study notes
+    if not isinstance(source_text,str) or not source_text.strip():
+        raise ValueError("The study notes do not containe any text ")
+    
+    # Automatically determine the number of questions
+    num_questions = get_questions_count(source_text)
+    
+    word_count = len(source_text.split())
+    
+    print(f"Study notes contain {word_count} words.")
+    print(f"Generating {num_questions} questions.")
+    
     max_attempts = 3
     last_error = None
-
-    for attempt in range(1, max_attempts + 1):
-
+    
+    for attempts in range(1, max_attempts + 1):
+        
         try:
-            print(f"Quiz generation attempt {attempt}/{max_attempts}")
-
-            return generate_quiz_questions_once(
-                source_text,
-                num_questions
-            )
-
+            print(f"Quiz generation attempt {attempts}/{max_attempts}")
+            
+            return generate_quiz_questions_once(source_text, num_questions)
+        
         except RuntimeError as exc:
             last_error = exc
-
-            print(f"Quiz generation attempt {attempt} failed: {exc}")
-
-    raise RuntimeError(
-        f"Quiz generation failed after {max_attempts} attempts. "
-        f"Last error: {last_error}"
-    )
+            print(f"Quiz generation attempt {attempts} failed: {exc}")
+            
+        raise RuntimeError(
+            f"Quiz generation failed after {max_attempts} attepmts."
+            f"Last error: {last_error}"
+        )
