@@ -54,59 +54,61 @@ def generate_quiz_questions_once(source_text, num_questions=5):
     
     #This section tell Qwen3 what to due
    
+   
     prompt = f"""
-/no_think
+            /no_think
 
-You are a multiple-choice quiz generator.
+            You are a JSON-based multiple-choice quiz generation system.
 
-Generate EXACTLY {num_questions} multiple-choice questions
-using ONLY the study notes provided below.
+            YOUR TASK:
+            Create exactly {num_questions} multiple-choice questions
+            based exclusively on the study notes provided.
 
-STRICT REQUIREMENTS:
-- Generate exactly {num_questions} questions.
-- Number the questions internally from 1 to {num_questions}.
-- Before returning, verify that you generated {num_questions} questions.
-- If you have fewer than {num_questions}, generate additional questions.
-- If you have more than {num_questions}, remove the extras.
-- EVERY question MUST include an explanation field.
-- The explanation must contain at least one complete sentence.
-- Never leave explanation empty, null, or missing.
-- Explain briefly why the correct answer is correct.
-- Every question must have exactly four unique choices.
-- correct_answer must exactly match one of the four choices.
-- Every question must have a non-empty explanation.
-- Exactly one choice must be correct.
-- Do not invent facts that are not supported by the notes.
-- Do not return option letters as correct_answer.
-- Return valid JSON only, without Markdown or commentary.
-- Do not include a thinking process in the response.
+            IMPORTANT INSTRUCTIONS:
+            1. Your ONLY task is to generate quiz questions.
+            2. Do NOT summarize, rewrite, organize, or outline the study notes.
+            3. Do NOT return a title, sections, summary, or additional information.
+            4. Generate exactly {num_questions} question objects.
+            5. Every question must have exactly four unique choices.
+            6. Exactly one choice must be correct.
+            7. The correct_answer must exactly match one of the choices.
+            8. Every question must include a meaningful explanation.
+            9. Each explanation must contain at least one complete sentence.
+            10. Use only information found in the study notes.
+            11. Do not use option letters such as A, B, C, or D as answers.
 
-Use this JSON structure:
-{{
-    "questions": [
-        {{
-            "question_text": "What is photosynthesis?",
-            "choices": [
-                "The process plants use to make food",
-                "The process animals use to breathe",
-                "The process water uses to freeze",
-                "The process rocks use to form"
-            ],
-            "correct_answer": "The process plants use to make food",
-            "explanation": "Plants use light energy to make glucose."
-        }}
-    ]
-}}
+            REQUIRED JSON OUTPUT:
 
-The example illustrates the format only.
-Generate questions appropriate to the actual study notes.
+            Return ONLY a valid JSON object using this exact structure:
 
-IMPORTANT:
-The JSON must contain exactly {num_questions} question objects.
+            {{
+                "questions": [
+                    {{
+                        "question_text": "Example question?",
+                        "choices": [
+                            "First choice",
+                            "Second choice",
+                            "Third choice",
+                            "Fourth choice"
+                        ],
+                        "correct_answer": "First choice",
+                        "explanation": "This is the explanation for the correct answer."
+                    }}
+                ]
+            }}
 
-STUDY NOTES:
-{source_text}
-"""
+            FINAL VALIDATION:
+            - The questions array must contain exactly {num_questions} objects.
+            - Each object must contain question_text, choices, correct_answer, and explanation.
+            - Each choices array must contain exactly four unique strings.
+            - Do not include any fields outside the required JSON structure.
+            - Do not include Markdown or commentary.
+            - Return JSON only.
+
+            STUDY NOTES BEGIN:
+            {source_text}
+            STUDY NOTES END:
+        """
 
     # Send the request to Ollama.
     try:
@@ -123,16 +125,19 @@ STUDY NOTES:
                 "think": False, # Request that the model's seperate thinking mode be disabled
                 "format": "json", #request a JSON-formatted reponse
                 "stream": False, #Waites for the response instead of reciving incremental chunks
-                "stream": False,
                 "keep_alive": "30m",
                 "options": {
                     "temperature": 0.2, #Increase more consistent output with less randomness
                     "repeat_penalty": 1.15, # Discourage repititive genration
-                    "num_predict": 2048, # Sets a maxumin of 2048 generated tokens
+                    "num_predict": 8192, # Sets a maxumin of 8192 generated tokens
                 },
             },
             timeout=300,
         )
+        
+        print("Ollama HTTP status:", response.status_code)
+        print("Ollama raw response:")
+        print(response.text[:5000])
         
     # Handles connection errors
     except requests.RequestException as exc:
@@ -157,7 +162,18 @@ STUDY NOTES:
         ) from exc
 
     message = response_data.get("message") or {}
+    
+    # Checking whether Ollama returned a seperated thinking reponse 
+    thinking = message.get("thinking", "")
+    
+    if thinking:
+        print("Ollama thinking reponse detected.")
+        
+    #Extract the actual generated content.
     content = message.get("content") or ""
+    
+    print("AI generated content:")
+    print(content[:3000])
 
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError(
