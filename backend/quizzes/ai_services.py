@@ -20,6 +20,9 @@ def normalize_answer(text):
     """
     return re.sub(r"[^a-z0-9]+", "", text.casefold())
 
+
+
+
 def get_questions_count(source_text):
     '''
         Determine the number if quiz questions based on note lenght
