@@ -114,4 +114,18 @@ Performance graph
     4. User sees the performance chart
 
 
-Some problems we face during the ollam:
+Some changes we did ollama:
+    - Increased the output token limit
+        - we increased from 2048 to 8192
+    - Improved the prompt
+        - Generate exactly the requested number of questions
+        - Never summariez the study notes
+        - Return only JSON
+        - Use the required "questions" structure.
+        - Include four choices, a correct answer and an explanation
+
+What we currently have in the AI:
+    - Automatic questions count based on note length
+    - Updated the quiz-generation function and its Django view call
+    - Improved theAI prompt
+    - Confirmed Qwen3 can generate the correct quiz structure in an independent test
