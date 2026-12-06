@@ -109,7 +109,50 @@ def generate_quiz_questions_once(source_text, num_questions=5):
             {source_text}
             STUDY NOTES END:
         """
-
+    
+    quiz_schema = {
+        "type": "object",
+        "properties": {
+            "questions": {
+                "type": "array",
+                "minItems": num_questions,
+                "maxItems": num_questions,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "question_text": {
+                            "type": "string"
+                        },
+                        "choices": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 4,
+                            "maxItems": 4
+                        },
+                        "correct_answer": {
+                            "type": "string"
+                        },
+                        "explanation": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "question_text",
+                        "choices",
+                        "correct_answer",
+                        "explanation"
+                    ],
+                    "additionalProperties": False
+                }
+            }
+        },
+        "required": ["questions"],
+        "additionalProperties": False
+    }
+            
+        
     # Send the request to Ollama.
     try:
         response = requests.post(
@@ -123,7 +166,7 @@ def generate_quiz_questions_once(source_text, num_questions=5):
                     }
                 ],
                 "think": False, # Request that the model's seperate thinking mode be disabled
-                "format": "json", #request a JSON-formatted reponse
+                "format": quiz_schema, #request a JSON-formatted reponse
                 "stream": False, #Waites for the response instead of reciving incremental chunks
                 "keep_alive": "30m",
                 "options": {
