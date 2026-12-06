@@ -55,8 +55,10 @@ def generate_quiz_questions_once(source_text, num_questions=5):
     if not isinstance(num_questions, int) or not 1 <= num_questions <= 20:
         raise ValueError("The number of questions must be between 1 and 20.")
     
-    #This section tell Qwen3 what to due
-   
+    '''
+        Prompt that tell the AI what to due.
+        Returns JSON only. The prompt provides an  structure that AI shoul return.
+    '''
    
     prompt = f"""
             /no_think
@@ -113,6 +115,10 @@ def generate_quiz_questions_once(source_text, num_questions=5):
             STUDY NOTES END:
         """
     
+    """
+        This schema is different from the prompt. The prompt tells the AI what to due
+        the schema tells Ollama what structure the generated JSON must follow
+    """
     quiz_schema = {
         "type": "object",
         "properties": {
