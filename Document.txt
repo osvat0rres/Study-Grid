@@ -129,3 +129,14 @@ What we currently have in the AI:
     - Updated the quiz-generation function and its Django view call
     - Improved theAI prompt
     - Confirmed Qwen3 can generate the correct quiz structure in an independent test
+
+
+ai_services.pyt working
+    1. User uploads study notes (PDF or TXT documents)
+    2. python determines questions count (For example, 2,918 words = 15 questions)
+    3. Build the prompt (Tells Qwen3 what questions to generate)
+    4. Build the JSON schema (Defines the required JSON structure)
+    5. Send both to Ollama (Qwen3 generates teh quiz)
+    6. Python validates the reponse (Checks questions count, choices, answers, and explaniations)
+    7. Save the quiz in PostgresSQL (question become available in Study-Grid)
+
