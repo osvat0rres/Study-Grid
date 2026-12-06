@@ -140,3 +140,11 @@ ai_services.pyt working
     6. Python validates the reponse (Checks questions count, choices, answers, and explaniations)
     7. Save the quiz in PostgresSQL (question become available in Study-Grid)
 
+What is temperature in in ai_services.py?
+    - temperature controles how much variation the AI uses when generating 
+    responses. 
+    Temperature         Behavior
+    0.2                 More Predictable and consistent
+    0.5                 Moderate variation
+    0.7                 More creative variations
+    1.0                 More randomeness
