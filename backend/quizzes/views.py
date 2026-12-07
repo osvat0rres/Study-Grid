@@ -79,7 +79,32 @@ class QuizViewSet(viewsets.ModelViewSet):
                 {"error": "This document contains no extractable text."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
+            
+        # Quiz.objects.filter() finds previous quizzes belonging to the current user that 
+        # have identical study-notes text.
+        
+        # Questions.objects.filter() retrieves the questions associated with those quizzes
+        
+        # values_list() retrives only the question text instead of entire database objects
+        
+        # Find previous quizzes created by the user
+        # using the same study notes
+        previous_quizzes = Quiz.objects.filter(
+            user=request.user,
+            source_text=source_text
+        )
+        
+        # Retrieve questions from those previous quizzes.
+        previous_questions = Question.object.filter(
+            quiz__in = previous_quizzes
+        ).values_list("Question_text", flat=True)
+        
+        # Convert the questions into a regular Python list
+        previous_questions = list(previous_questions)
+        
+        print(f"Found {len(previous_questions)} previous questions.")
+        
+        
         # Ask Ollama to generate the questions.
         try:
             questions_data = generate_quiz_questions(

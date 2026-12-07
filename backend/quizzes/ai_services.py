@@ -364,10 +364,16 @@ def generate_quiz_questions_once(source_text, num_questions=5):
 
     return questions
 
-def generate_quiz_questions(source_text):
+def generate_quiz_questions(source_text, previous_questions=None):
     '''
         Generate a quiz and retry if the AI produces invalid questions
     '''
+    
+    # previous_questions recevives the questions retrived from PostgresQL
+    # None means no prvious questions were provided
+    # We use an empty list fro the first quiz generation
+    if previous_questions is None:
+        previous_questions = []
     
     # Validate the study notes
     if not isinstance(source_text,str) or not source_text.strip():
