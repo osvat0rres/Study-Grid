@@ -147,4 +147,4 @@ What is temperature in in ai_services.py?
     0.2                 More Predictable and consistent
     0.5                 Moderate variation
     0.7                 More creative variations
-    1.0                 More randomeness
+    1.0                 More randomeness 

@@ -81,7 +81,12 @@ def generate_quiz_questions_once(source_text, num_questions=5):
             9. Each explanation must contain at least one complete sentence.
             10. Use only information found in the study notes.
             11. Do not use option letters such as A, B, C, or D as answers.
-
+            12. Generate original questions using different concepts fro mthe study notes.
+            13. Vary the wording ans structure of each question.
+            14. Avoid repeatedly testing the same concept.
+            15. Use different question style, including definitions, applications, comparisons, and examples.
+            16. Do not simple reword another questions in the same quiz.
+            
             REQUIRED JSON OUTPUT:
 
             Return ONLY a valid JSON object using this exact structure:
