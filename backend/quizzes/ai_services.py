@@ -11,14 +11,13 @@ OLLAMA_URL = "http://localhost:11434/api/chat"
 OLLAMA_MODEL = "qwen3:4b"
 
 
+
 def normalize_answer(text):
     """
-    Normalize an answer by ignoring punctuation,
-    capitalization, and whitespace.
-    
-    casefild()- converst text to a case-insensitive form
+    Normalize an answer by ignoring capitalization
+    and unnecessary whitespace while preserving symbols.
     """
-    return re.sub(r"[^a-z0-9]+", "", text.casefold())
+    return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
 
@@ -62,74 +61,103 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
     if previous_questions is None:
         previous_questions = []
     
+    
     prompt = f"""
-            /no_think
+    /no_think
 
-            You are a JSON-based multiple-choice quiz generation system.
+    You are a JSON-based multiple-choice quiz generation system.
 
-            YOUR TASK:
-            Create exactly {num_questions} multiple-choice questions
-            based exclusively on the study notes provided.
+    YOUR TASK:
+    Create exactly {num_questions} multiple-choice questions
+    based exclusively on the study notes provided.
 
-            IMPORTANT INSTRUCTIONS:
-            1. Your ONLY task is to generate quiz questions.
-            2. Do NOT summarize, rewrite, organize, or outline the study notes.
-            3. Do NOT return a title, sections, summary, or additional information.
-            4. Generate exactly {num_questions} question objects.
-            5. Every question must have exactly four unique choices.
-            6. Exactly one choice must be correct.
-            7. The correct_answer must exactly match one of the choices.
-            8. Every question must include a meaningful explanation.
-            9. Each explanation must contain at least one complete sentence.
-            10. Use only information found in the study notes.
-            11. Do not use option letters such as A, B, C, or D as answers.
-            12. Generate original questions using different concepts fro mthe study notes.
-            13. Vary the wording ans structure of each question.
-            14. Avoid repeatedly testing the same concept.
-            15. Use different question style, including definitions, applications, comparisons, and examples.
-            16. Do not simple reword another questions in the same quiz.
-            
-            REQUIRED JSON OUTPUT:
+    IMPORTANT INSTRUCTIONS:
+    1. Generate exactly {num_questions} question objects.
+    2. Every question must have exactly four unique choices.
+    3. Exactly one choice must be correct.
+    4. The correct_answer must exactly match one of the four choices.
+    5. Every question must include a meaningful explanation.
+    6. Each explanation must contain at least one complete sentence.
+    7. Use only information found in the study notes.
+    8. Do not summarize or rewrite the study notes.
+    9. Do not return titles, sections, or additional information.
+    10. Do not use option letters such as A, B, C, or D as answers.
 
-            Return ONLY a valid JSON object using this exact structure:
+    QUESTION VARIETY:
+    1. Generate original questions using different concepts.
+    2. Vary the wording and structure of each question.
+    3. Avoid repeatedly testing the same concept.
+    4. Include definitions, applications, comparisons, and examples.
+    5. Do not simply reword another question.
 
+    PREVIOUS QUESTIONS TO AVOID:
+
+    {chr(10).join(f"- {question}" for question in previous_questions)}
+
+    STRICT VARIETY REQUIREMENTS:
+    1. Do not repeat any previous question.
+    2. Do not paraphrase previous questions.
+    3. Do not test the same underlying concept using different wording.
+    4. Select different topics, facts, methods, and relationships.
+    5. Explore information that has not been tested in previous quizzes.
+
+    ANSWER REQUIREMENTS:
+    1. First, create all four answer choices.
+    2. Then select the correct answer from those choices.
+    3. Copy the correct answer EXACTLY as written.
+    4. Never put an explanation inside correct_answer.
+    5. Never write phrases such as "Yes, this is correct."
+    6. Never use an answer that does not exist in the choices.
+    
+    CHOICE REQUIREMENTS:
+    1. Every question must have exactly four separate string choices.
+    2. Each choice must be a complete, valid answer.
+    3. Do not combine multiple choices into one string.
+    4. Do not use empty strings.
+    5. Do not repeat choices.
+    6. JavaScript operators such as ==, ===, !=, and !==
+    are different choices and must remain separate.
+
+    REQUIRED JSON OUTPUT:
+
+    Return ONLY a valid JSON object using this structure:
+
+    {{
+        "questions": [
             {{
-                "questions": [
-                    {{
-                        "question_text": "Example question?",
-                        "choices": [
-                            "First choice",
-                            "Second choice",
-                            "Third choice",
-                            "Fourth choice"
-                        ],
-                        "correct_answer": "First choice",
-                        "explanation": "This is the explanation for the correct answer."
-                    }}
-                ]
+                "question_text": "What does trim() do?",
+                "choices": [
+                    "Converts text to uppercase",
+                    "Removes whitespace from both ends",
+                    "Repeats a string",
+                    "Reverses a string"
+                ],
+                "correct_answer": "Removes whitespace from both ends",
+                "explanation": "The trim() method removes whitespace from the beginning and end of a string."
             }}
+        ]
+    }}
 
-            FINAL VALIDATION:
-            - The questions array must contain exactly {num_questions} objects.
-            - Each object must contain question_text, choices, correct_answer, and explanation.
-            - Each choices array must contain exactly four unique strings.
-            - Do not include any fields outside the required JSON structure.
-            - Do not include Markdown or commentary.
-            - Return JSON only.
-            
-            PREVIOUS QUESTIONS TO AVOID:
-            
-            {chr(10).join(f"- {question}" for question in previous_questions)}
+    FINAL VALIDATION:
+    - The questions array must contain exactly {num_questions} objects.
+    - Every object must contain question_text, choices, correct_answer, and explanation.
+    - Each choices array must contain exactly four unique strings.
+    - correct_answer must match one choice exactly.
+    - Do not include fields outside the required JSON structure.
+    - Do not include Markdown or commentary.
+    - Return JSON only.
 
-            STUDY NOTES BEGIN:
-            {source_text}
-            STUDY NOTES END:
-        """
+    STUDY NOTES BEGIN:
+    {source_text}
+    STUDY NOTES END:
+    """
+      
     
     """
         This schema is different from the prompt. The prompt tells the AI what to due
         the schema tells Ollama what structure the generated JSON must follow
     """
+    
     quiz_schema = {
         "type": "object",
         "properties": {
@@ -152,7 +180,7 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                             "maxItems": 4
                         },
                         "correct_answer": {
-                            "type": "string"
+                            "type": "string",
                         },
                         "explanation": {
                             "type": "string"
@@ -172,7 +200,7 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
         "additionalProperties": False
     }
             
-        
+         
     # Send the request to Ollama.
     try:
         response = requests.post(
@@ -336,31 +364,51 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                 f"Question {index} is missing its correct answer."
             )
 
-        normalized_answer = normalize_answer(correct_answer)
-
-        matching_choices = [
-            choice
-            for choice in choices
-            if normalize_answer(choice) == normalized_answer
-        ]
-
-        if len(matching_choices) == 1:
-            # Save the exact original choice text.
-            question["correct_answer"] = matching_choices[0]
-
-        elif correct_answer.strip().upper() in ["A", "B", "C", "D"]:
-            # Support a standalone answer letter.
-            answer_index = ["A", "B", "C", "D"].index(
-                correct_answer.strip().upper()
-            )
-            question["correct_answer"] = choices[answer_index]
-
+        correct_answer = correct_answer.strip()
+        
+        # support answer fromats such as "A", "A:", or "A: Answer text."
+        letter_match = re.match(
+            r"^\s*([A-D])\s*[:.)-]?\s*(.*)$",
+            correct_answer,
+            re.IGNORECASE
+        )
+        
+        if letter_match:
+            answer_letter = letter_match.group(1).upper()
+            answer_text = letter_match.group(2).strip()
+            
+            answer_index = ["A","B", "C", "D"].index(answer_letter)
+            selected_choice = choices[answer_index]
+            
+            #If the AI included answer text, verify it matches the choice.
+            if answer_index and normalize_answer(answer_text) != normalize_answer(selected_choice):
+                raise RuntimeError(
+                    f"Questions {index} has answer letter that does not"
+                    f"match ist answer text."
+                )
+                
+            question["correct_answer"] = selected_choice
         else:
-            raise RuntimeError(
-                f"Question {index} has a correct answer that "
-                f"does not match any choice. "
-                f"Answer: {correct_answer!r}; choices: {choices!r}"
-            )
+            normalize_answer = normalize_answer(correct_answer)
+            
+            matching_choices = [
+                choices
+                for choice in choices
+                if normalize_answer(choices) == normalize_answer
+            ]
+            
+            if len(matching_choices) == 1:
+                question["correct_answer"] = matching_choices[0]
+            else:
+                raise RuntimeError(
+                    f"Question {index} has correct answer that"
+                    f"does not match any choice"
+                    f"Answer: {correct_answer!r}; choices: {choices!r}" 
+                )
+            
+            
+            
+        
 
         # Validate the explanation.
         if not isinstance(explanation, str) or not explanation.strip():
