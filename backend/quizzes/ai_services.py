@@ -42,7 +42,7 @@ def get_questions_count(source_text):
     
 
 
-def generate_quiz_questions_once(source_text, num_questions=5):
+def generate_quiz_questions_once(source_text, num_questions=5, previous_questions=None):
     """
     Generate multiple-choice questions from study notes using Ollama.
     """
@@ -59,7 +59,9 @@ def generate_quiz_questions_once(source_text, num_questions=5):
         Prompt that tell the AI what to due.
         Returns JSON only. The prompt provides an  structure that AI shoul return.
     '''
-   
+    if previous_questions is None:
+        previous_questions = []
+    
     prompt = f"""
             /no_think
 
@@ -114,6 +116,10 @@ def generate_quiz_questions_once(source_text, num_questions=5):
             - Do not include any fields outside the required JSON structure.
             - Do not include Markdown or commentary.
             - Return JSON only.
+            
+            PREVIOUS QUESTIONS TO AVOID:
+            
+            {chr(10).join(f"- {question}" for question in previous_questions)}
 
             STUDY NOTES BEGIN:
             {source_text}
@@ -395,7 +401,7 @@ def generate_quiz_questions(source_text, previous_questions=None):
         try:
             print(f"Quiz generation attempt {attempts}/{max_attempts}")
             
-            return generate_quiz_questions_once(source_text, num_questions)
+            return generate_quiz_questions_once(source_text, num_questions, previous_questions)
         
         except RuntimeError as exc:
             last_error = exc

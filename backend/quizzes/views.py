@@ -95,9 +95,9 @@ class QuizViewSet(viewsets.ModelViewSet):
         )
         
         # Retrieve questions from those previous quizzes.
-        previous_questions = Question.object.filter(
+        previous_questions = Question.objects.filter(
             quiz__in = previous_quizzes
-        ).values_list("Question_text", flat=True)
+        ).values_list("question_text", flat=True)
         
         # Convert the questions into a regular Python list
         previous_questions = list(previous_questions)
