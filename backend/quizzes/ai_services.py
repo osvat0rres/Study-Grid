@@ -11,7 +11,6 @@ OLLAMA_URL = "http://localhost:11434/api/chat"
 OLLAMA_MODEL = "qwen3:4b"
 
 
-
 def normalize_answer(text):
     """
     Normalize an answer by ignoring capitalization
@@ -358,6 +357,7 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                 "answer choices."
             )
 
+        
         # Validate the correct answer.
         if not isinstance(correct_answer, str) or not correct_answer.strip():
             raise RuntimeError(
@@ -365,49 +365,52 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
             )
 
         correct_answer = correct_answer.strip()
-        
-        # support answer fromats such as "A", "A:", or "A: Answer text."
-        letter_match = re.match(
-            r"^\s*([A-D])\s*[:.)-]?\s*(.*)$",
-            correct_answer,
-            re.IGNORECASE
-        )
-        
-        if letter_match:
-            answer_letter = letter_match.group(1).upper()
-            answer_text = letter_match.group(2).strip()
-            
-            answer_index = ["A","B", "C", "D"].index(answer_letter)
-            selected_choice = choices[answer_index]
-            
-            #If the AI included answer text, verify it matches the choice.
-            if answer_index and normalize_answer(answer_text) != normalize_answer(selected_choice):
-                raise RuntimeError(
-                    f"Questions {index} has answer letter that does not"
-                    f"match ist answer text."
-                )
-                
-            question["correct_answer"] = selected_choice
+
+        # First, check whether the answer exactly matches a choice.
+        matching_choices = [
+            choice
+            for choice in choices
+            if normalize_answer(choice) == normalize_answer(correct_answer)
+        ]
+
+        if len(matching_choices) == 1:
+            question["correct_answer"] = matching_choices[0]
+
         else:
-            normalize_answer = normalize_answer(correct_answer)
-            
-            matching_choices = [
-                choices
-                for choice in choices
-                if normalize_answer(choices) == normalize_answer
-            ]
-            
-            if len(matching_choices) == 1:
-                question["correct_answer"] = matching_choices[0]
+            # Support answers such as "A", "B: Answer text", or "C. Answer text".
+            letter_match = re.match(
+                r"^\s*([A-D])(?:\s*[:.)-]\s*|\s+|$)(.*)$",
+                correct_answer,
+                re.IGNORECASE
+            )
+
+            if letter_match:
+                answer_letter = letter_match.group(1).upper()
+                answer_text = letter_match.group(2).strip()
+
+                answer_index = ["A", "B", "C", "D"].index(answer_letter)
+                selected_choice = choices[answer_index]
+
+                # If answer text is included, verify that it matches the choice.
+                if (
+                    answer_text
+                    and normalize_answer(answer_text)
+                    != normalize_answer(selected_choice)
+                ):
+                    raise RuntimeError(
+                        f"Question {index} has an answer letter "
+                        "that does not match its answer text."
+                    )
+
+                question["correct_answer"] = selected_choice
+
             else:
                 raise RuntimeError(
-                    f"Question {index} has correct answer that"
-                    f"does not match any choice"
-                    f"Answer: {correct_answer!r}; choices: {choices!r}" 
+                    f"Question {index} has a correct answer that "
+                    f"does not match any choice. "
+                    f"Answer: {correct_answer!r}; choices: {choices!r}"
                 )
-            
-            
-            
+                    
         
 
         # Validate the explanation.
@@ -449,13 +452,14 @@ def generate_quiz_questions(source_text, previous_questions=None):
         try:
             print(f"Quiz generation attempt {attempts}/{max_attempts}")
             
-            return generate_quiz_questions_once(source_text, num_questions, previous_questions)
-        
+            return generate_quiz_questions_once(
+                source_text, num_questions, previous_questions
+            )
         except RuntimeError as exc:
             last_error = exc
             print(f"Quiz generation attempt {attempts} failed: {exc}")
-            
-        raise RuntimeError(
-            f"Quiz generation failed after {max_attempts} attepmts."
-            f"Last error: {last_error}"
-        )
+    
+    raise RuntimeError(
+        f"Quiz generation failed after {max_attempts} attempts. "
+        f"Last error: {last_error}"
+    )
