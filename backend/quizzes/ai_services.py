@@ -3,12 +3,87 @@ import json
 # provide regular expression, which can help niormalize answer by removing punctuation and other difference
 import re
 import requests
+from difflib import SequenceMatcher
+
 
 
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 #This identifies the AI model that was downloaded
 OLLAMA_MODEL = "qwen3:4b"
+
+# The following two functions are to detect question sthat are almost identical
+
+def normalize_questions(text):
+    """
+    Normalize questions for duplicate comparison.
+    """
+    text = text.casefold()
+    text = re.sub(r"[^a-z0-9\s]", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+
+    return text
+
+
+def is_duplicate_questions(
+    new_question,
+    previous_questions,
+    threshold=0.75
+):
+    """
+    Check whether a question is too similar
+    to previously generated questions.
+    """
+
+    new_normalized = normalize_questions(new_question)
+
+    for previous_question in previous_questions:
+
+        previous_normalized = normalize_questions(
+            previous_question
+        )
+
+        similarity = SequenceMatcher(
+            None,
+            new_normalized,
+            previous_normalized
+        ).ratio()
+
+        if similarity >= threshold:
+
+            print("Duplicate question detected:")
+            print(new_question)
+            print(f"Similarity: {similarity:.2f}")
+
+            return True
+
+    return False
+
+def is_duplicate_questions(new_questions, previous_questions, threshold=0.75):
+    """
+        Check whether a new question is too similar
+        to previously generated questions
+    """
+    new_normalized = normalize_questions(new_questions)
+    
+    for previous_question in previous_questions:
+        previous_nomalized = normalize_questions(previous_question)
+        
+        similarity = SequenceMatcher(
+            None,
+            new_normalized,
+            previous_nomalized
+        ).ratio()
+        
+        if similarity >= threshold:
+            print(
+                f"Duplicate question detected: "
+                f"{new_questions}"
+            )
+            print(f"Similarity: {similarity:.2f}")
+            
+            return True
+    return False
 
 
 def normalize_answer(text):
@@ -40,7 +115,7 @@ def get_questions_count(source_text):
     
 
 
-def generate_quiz_questions_once(source_text, num_questions=5, previous_questions=None):
+def generate_quiz_questions_once(source_text, num_questions, previous_questions=None):
     """
     Generate multiple-choice questions from study notes using Ollama.
     """
@@ -295,8 +370,13 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
             f"but the AI returned {actual_count}."
         )
 
+        
+    # Keep track of questions generated in this quiz.
+    questions_generated = []
+
     # Validate every question.
     for index, question in enumerate(questions, start=1):
+
         if not isinstance(question, dict):
             raise RuntimeError(
                 f"Question {index} has an invalid format."
@@ -305,6 +385,7 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
         # Repair a malformed AI response where the question text
         # was accidentally used as a dictionary key.
         if "question_text" not in question:
+
             possible_question_keys = [
                 key
                 for key in question.keys()
@@ -328,6 +409,24 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                 f"Question {index} is missing its question text. "
                 f"AI returned: {question!r}"
             )
+
+        # Check for duplicates from previous quizzes
+        # and questions already generated in this quiz.
+        all_previous_questions = (
+            previous_questions + questions_generated
+        )
+
+        if is_duplicate_questions(
+            question_text,
+            all_previous_questions
+        ):
+            raise RuntimeError(
+                f"Question {index} is too similar to an existing question: "
+                f"{question_text}"
+            )
+
+        # Save this question so the next question can be compared against it.
+        questions_generated.append(question_text)
 
         # Validate choices.
         if (
@@ -357,7 +456,6 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                 "answer choices."
             )
 
-        
         # Validate the correct answer.
         if not isinstance(correct_answer, str) or not correct_answer.strip():
             raise RuntimeError(
@@ -377,7 +475,7 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
             question["correct_answer"] = matching_choices[0]
 
         else:
-            # Support answers such as "A", "B: Answer text", or "C. Answer text".
+            # Support answers such as A, B: Answer text, or C. Answer text.
             letter_match = re.match(
                 r"^\s*([A-D])(?:\s*[:.)-]\s*|\s+|$)(.*)$",
                 correct_answer,
@@ -391,7 +489,6 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                 answer_index = ["A", "B", "C", "D"].index(answer_letter)
                 selected_choice = choices[answer_index]
 
-                # If answer text is included, verify that it matches the choice.
                 if (
                     answer_text
                     and normalize_answer(answer_text)
@@ -410,8 +507,6 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                     f"does not match any choice. "
                     f"Answer: {correct_answer!r}; choices: {choices!r}"
                 )
-                    
-        
 
         # Validate the explanation.
         if not isinstance(explanation, str) or not explanation.strip():
@@ -419,7 +514,7 @@ def generate_quiz_questions_once(source_text, num_questions=5, previous_question
                 f"Question {index} is missing its explanation."
             )
 
-    return questions
+        return questions
 
 def generate_quiz_questions(source_text, previous_questions=None):
     '''
