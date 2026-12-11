@@ -208,3 +208,16 @@
 .question-feedback p {
     margin: 8px 0;
 }
+
+/* Keep quiz results colors after submission */
+.quiz-choice:has(input:checked).correct-answer {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #166534;
+}
+
+.quiz-choice:has(input:checked).incorrect-answer {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #991b1b;
+}

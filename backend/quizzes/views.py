@@ -125,21 +125,33 @@ class QuizViewSet(viewsets.ModelViewSet):
                 source_text=source_text,
             )
 
-            for question_data in questions_data:
-                question = Question.objects.create(
-                    quiz=quiz,
-                    question_text=question_data["question_text"],
-                    explanation=question_data["explanation"],
-                )
+            
+            
+        for question_data in questions_data:
+            question = Question.objects.create(
+                quiz=quiz,
+                question_text=question_data["question_text"],
+                explanation=question_data["explanation"],
+            )
 
-                for choice_text in question_data["choices"]:
-                    Choice.objects.create(
-                        question=question,
-                        choice_text=choice_text,
-                        is_correct=(
-                            choice_text == question_data["correct_answer"]
-                        ),
-                    )
+            # Normalize the correct answer from the AI
+            correct_answer = " ".join(
+                str(question_data["correct_answer"]).split()
+            ).casefold()
+
+            for choice_text in question_data["choices"]:
+
+                # Normalize each choice
+                normalized_choice = " ".join(
+                    str(choice_text).split()
+                ).casefold()
+
+                Choice.objects.create(
+                    question=question,
+                    choice_text=choice_text,
+                    is_correct=(normalized_choice == correct_answer),
+                )
+                        
 
         return Response(
             QuizSerializer(quiz, context={"request": request}).data,
