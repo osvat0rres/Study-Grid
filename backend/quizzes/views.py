@@ -15,11 +15,22 @@ from .ai_services import generate_quiz_questions
 from django.db import transaction
 from django.shortcuts  import get_object_or_404
 
+import re
+
+
+def normalize_answer(answer):
+    answer = str(answer).casefold()
+    answer = re.sub(r"[^\w\s]", "", answer)
+    
+    return " ".join(answer.split())
+
 
 
 class QuizViewSet(viewsets.ModelViewSet):
     serializer_class = QuizSerializer
     permission_classes = [IsAuthenticated]
+    
+    
 
     def get_queryset(self):
         return Quiz.objects.filter(
@@ -124,39 +135,56 @@ class QuizViewSet(viewsets.ModelViewSet):
                 title=quiz_title,
                 source_text=source_text,
             )
-
             
-            
-        for question_data in questions_data:
-            question = Question.objects.create(
-                quiz=quiz,
-                question_text=question_data["question_text"],
-                explanation=question_data["explanation"],
-            )
-
-            # Normalize the correct answer from the AI
-            correct_answer = " ".join(
-                str(question_data["correct_answer"]).split()
-            ).casefold()
-
-            for choice_text in question_data["choices"]:
-
-                # Normalize each choice
-                normalized_choice = " ".join(
-                    str(choice_text).split()
-                ).casefold()
-
-                Choice.objects.create(
-                    question=question,
-                    choice_text=choice_text,
-                    is_correct=(normalized_choice == correct_answer),
+            for question_data in questions_data:
+                
+                #Normalize the AI's correct answer
+                correct_answer = normalize_answer(
+                    question_data["correct_answer"]
                 )
-                        
+                
+               # Normalize all four choices
+                normalized_choices = [
+                    normalize_answer(choice)
+                    for choice in question_data["choices"]
+                ]
+                
+                # Make sure exactly one choice matches
+                matching_choices = [
+                    choice
+                    for choice, normalized in zip(
+                        question_data["choices"],
+                        normalized_choices,
+                    )
+                    if normalized == correct_answer
+                ]
+                
+                if len(matching_choices) != 1:
+                    raise ValueError(
+                        f"Question has {len(matching_choices)} matching correct answers."
+                        f"Question: {question_data['question_text']}"
+                    )
+                
+                question = Question.objects.create(
+                    quiz=quiz,
+                    question_text=question_data["question_text"],
+                    explanation=question_data["explanation"],
+                )
+
+                for choice_text, normalized_choice in zip(
+                    question_data["choices"],
+                    normalized_choices,
+                ):
+                    Choice.objects.create(
+                        question=question,
+                        choice_text=choice_text,
+                        is_correct=(normalized_choice == correct_answer),
+                    )
 
         return Response(
             QuizSerializer(quiz, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
-        )
+        )               
  
 #This only allows HTTP POST request
 @api_view(["POST"])
