@@ -28,3 +28,15 @@ class DocumentViewSet(viewsets.ModelViewSet):
 
         document.extracted_text = extract_text(document.file.path)
         document.save()
+        
+    # This deletes the docuement from the database
+    def perform_destroy(self,instance):
+        #Delete the uplaoaded file from storage
+        if instance.file:
+            instance.file.delete(save=False)
+            
+        # Delete the document from the database
+        instance.delete()
+            
+                
+            
