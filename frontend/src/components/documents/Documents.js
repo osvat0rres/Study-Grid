@@ -8,7 +8,6 @@ function Documents() {
     
     // Store selected file
     const [file, setFile] = useState(null);
-
     const [subject, setSubject] = useState("");
     const [title, setTitle ] = useState("")
 
@@ -49,6 +48,9 @@ function Documents() {
     const [loadingDocuments, setLoadingDocuments] = useState(true);
     // Error message if loading fails
     const [documentsError, setDocumentError] = useState("");
+
+    const [deletingDocumentId, setDeletingDocumentId] = useState(null);
+    const [deleteError, setDeleteError] = useState("");
 
     const fetchDocuments = async() => {
         try{
@@ -107,6 +109,42 @@ function Documents() {
 
         } finally {
             setGeneratingQuizId(null);
+        }
+    };
+
+    const handleDeleteDocument = async (documentId, documentTitle) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete "${documentId}"? This action cannot be undone`
+        )
+
+        if (!confirmed){
+            return;
+        }
+
+        setDeletingDocumentId(documentId);
+        setDeleteError("");
+
+        try {
+            await api.delete(`documents/${documentId}/`);
+
+            // Remove tha deleted document for the page
+            setDocuments((previousDocuments) =>
+                previousDocuments.filter(
+                    (document) => document.id !== documentId
+                )
+            );
+
+            setMessage("Document deleted successfully.");
+        
+        }catch (err){
+            console.error("Error deleting document: ", err)
+
+            setDeleteError(
+                err.response?.data?.detail || 
+                "Unable to delete document. Please try again."
+            )
+        }finally{
+            setDeletingDocumentId(null);
         }
     };
 
@@ -227,19 +265,29 @@ function Documents() {
 
                             </div>
 
-                            <div className="document-actions">
-                                <span className="document-status">
-                                    Ready
-                                </span>
-                                <button className="generate-quiz-button" onClick={() => handleGenerateQuiz(document.id)}
-                                    disabled={generatingQuizId !== null}>
-                                        {generatingQuizId === document.id
-                                                ? "Generating..." : "Generate Quiz"}
+                            <div className="document-action">
+                                <span className="document-status">Ready</span>
+
+                                <button 
+                                    className="generate-quiz-button"
+                                    onClick={() => handleGenerateQuiz(document.id)}
+                                    disabled={generatingQuizId !== null || deletingDocumentId !== null}
+                                >
+                                    {generatingQuizId === document.id ? "Generating..." : "Generate Quiz"}
+
                                 </button>
 
-                                        {quizError && (
-                                                <p className="quiz-error">{quizError}</p>
-                                            )}
+                                <button
+                                    className="delete-document-button"
+                                    onClick={() => handleDeleteDocument(document.id, document.title)}
+                                    disabled={deletingDocumentId !== null || generatingQuizId !== null}     
+                                >
+                                    {deletingDocumentId === document.id ? "Deleting..." : "Delete"}
+                                </button> 
+                                
+                                {quizError && <p className="quiz-error">{quizError}</p>}
+                                {deleteError && <p className="quiz-error">{deleteError}</p>}
+
                             </div>
 
                           </div>  
