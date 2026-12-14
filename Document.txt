@@ -148,3 +148,15 @@ What is temperature in in ai_services.py?
     0.5                 Moderate variation
     0.7                 More creative variations
     1.0                 More randomeness 
+
+Email confirmation feature
+Subject: Welcome to Study-grid!
+Hello [First Name],
+
+Your Study-Grid account has been successfully registered.
+
+Thank you for joining Study-Grid! You can now log in and start creating quizzes from your study notes.
+
+Happy learning!
+
+The Study-Grid Team
