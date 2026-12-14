@@ -5,7 +5,12 @@ from rest_framework.response import Response
 from rest_framework import generics
 from rest_framework import status
 
-from django.core.mail import send_mail
+from django.core.mail import send_mail, EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
+
+from premailer import transform
+from pathlib import Path
 from django.conf import settings
 
 from .serializer import UserSerializer
@@ -23,20 +28,51 @@ class RegisterView(generics.CreateAPIView):
 
         # Send registration confirmation email
         try:
-            send_mail(
-                subject="Welcome to Study-Grid!",
-                message=(
-                    f"Hello {user.first_name or user.username},\n\n"
-                    "Your Study-Grid account has been successfully registered.\n\n"
-                    "You can now log in and start creating quizzes "
-                    "from your study notes.\n\n"
-                    "Thank you for joining Study-Grid!\n\n"
-                    "The Study-Grid Team"
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
+            # Template context
+            context = {
+                "first_name" : user.first_name or user.username,
+                "login_url": "http://localhost:3000/login",
+            }
+            
+             # Load HTML template
+            html_content = render_to_string(
+                "users/welcome_email.html",
+                context
             )
+            
+            # Load external CSS
+            css_path = (
+                Path(settings.BASE_DIR)
+                / "users"
+                / "templates"
+                / "users"
+                / "welcome_email.css"
+            )
+            
+            with open(css_path, encoding="utf-8") as css_file:
+                css_content = css_file.read()
+            
+            # Convert css into inline styles
+            html_content = transform(
+                html_content,
+                css_text=css_content
+            )
+            
+            # Create plain-text fallback
+            text_content = strip_tags(html_content)
+            
+            # Create email
+            email =EmailMultiAlternatives(
+                subject="Welcome to Study-Grid!",
+                body=text_content,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[user.email],
+            )
+            
+            email.attach_alternative(html_content, "text/html")
+            email.send(fail_silently=False)
+            
+            
 
         except Exception as error:
             print(f"Registration email failed: {error}")
