@@ -170,3 +170,6 @@ Enabled Google 2-step verifivation
 install python-env
 configured Django to use Gamil SMTP
 
+For now Gmail sends the email synchronously, meaning the registration waits for Gmail to respond.
+As Study-Grid grows, we can moved email delivery into backgrouns task using Celery so registration 
+remians fast even when Gmail is slow

@@ -21,15 +21,17 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = [AllowAny]
     
     # Override the create method to send a registration confirmation email after user creation
+    # Django REST framework already has a create() method, but we are overrriding it to customize the registration 
+    # process
     def create(self, request, *args, **kwargs):
-        # Create the new user account
+        # This three lines habdle user creation
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
         # Send registration confirmation email
         try:
-            # Template context
+            # Template context. This containes information that django can insert into an HTML template
             context = {
                 "first_name": user.first_name or user.username,
                 "login_url": "http://localhost:3000/login",
@@ -49,20 +51,25 @@ class RegisterView(generics.CreateAPIView):
                 / "users"
                 / "welcome_email.css"
             )
-
+            
+            # Here we open the CSS file and read its contents
             with open(css_path, encoding="utf-8") as css_file:
                 css_content = css_file.read()
 
-            # Convert CSS into inline styles
+            '''
+                This is where Premailer comes in. Most emails clients, include Gamial, have restriction on how CSS is loaded
+                For example, an external stylesheet might not work reliable inside an email.
+                Premailer takes your HTML and separates CSS and converts teh CSS rule into inlines styles.
+            '''
             html_content = transform(
                 html_content,
                 css_text=css_content
             )
 
-            # Create plain-text fallback
+            # Create plain-text fallback. It removes HTML tags
             text_content = strip_tags(html_content)
 
-            # Create email
+            # EmailMultiAlternatives is  Django class that allows us to send emails containing multiple content formats
             email = EmailMultiAlternatives(
                 subject="Welcome to Study-Grid!",
                 body=text_content,
