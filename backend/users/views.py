@@ -30,16 +30,16 @@ class RegisterView(generics.CreateAPIView):
         try:
             # Template context
             context = {
-                "first_name" : user.first_name or user.username,
+                "first_name": user.first_name or user.username,
                 "login_url": "http://localhost:3000/login",
             }
-            
-             # Load HTML template
+
+            # Load HTML template
             html_content = render_to_string(
                 "users/welcome_email.html",
                 context
             )
-            
+
             # Load external CSS
             css_path = (
                 Path(settings.BASE_DIR)
@@ -48,43 +48,41 @@ class RegisterView(generics.CreateAPIView):
                 / "users"
                 / "welcome_email.css"
             )
-            
+
             with open(css_path, encoding="utf-8") as css_file:
                 css_content = css_file.read()
-            
-            # Convert css into inline styles
+
+            # Convert CSS into inline styles
             html_content = transform(
                 html_content,
                 css_text=css_content
             )
-            
+
             # Create plain-text fallback
             text_content = strip_tags(html_content)
-            
+
             # Create email
-            email =EmailMultiAlternatives(
+            email = EmailMultiAlternatives(
                 subject="Welcome to Study-Grid!",
                 body=text_content,
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 to=[user.email],
             )
-            
+
             email.attach_alternative(html_content, "text/html")
             email.send(fail_silently=False)
-            
-            
 
         except Exception as error:
             print(f"Registration email failed: {error}")
-
+        
         headers = self.get_success_headers(serializer.data)
 
         return Response(
             serializer.data,
             status=status.HTTP_201_CREATED,
             headers=headers,
-        )
-
+        )   
+        
 
 class CurrentUserView(APIView):
     permission_classes = [IsAuthenticated]
