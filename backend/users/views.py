@@ -19,7 +19,8 @@ from .serializer import UserSerializer
 class RegisterView(generics.CreateAPIView):
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
-
+    
+    # Override the create method to send a registration confirmation email after user creation
     def create(self, request, *args, **kwargs):
         # Create the new user account
         serializer = self.get_serializer(data=request.data)

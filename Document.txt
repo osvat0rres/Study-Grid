@@ -161,4 +161,12 @@ Happy learning!
 
 The Study-Grid Team
 
-What is premailer?
+Gmail Registration Email Feature Summary
+The purpose of thai feature is to automaticacllyu send a professional welcome email
+whenever a new user register
+
+What we did:
+Enabled Google 2-step verifivation
+install python-env
+configured Django to use Gamil SMTP
+
