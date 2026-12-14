@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Study Grid</title>
+</head>
+
+<body>
+    <table class="email-wrapper" width="100%">
+        <tr>
+            <td align="center">
+                <table class="email-container" width="600">
+                    <!-- Header -->
+                     <tr>
+                        <td class="email-header">
+
+                            <table align="center">
+                                <tr>
+                                    <td class="logo-box">S</td>
+                                    <td class="logo-text">Study-Grid</td>
+                                </tr>
+                            </table>
+
+                            <p class="tagline">
+                                Your learning journey starts here.
+                            </p>
+
+                        </td>
+                     </tr>
+                     
+                     <!-- Main Content -->
+                     <tr>
+                        <td class="email-content">
+
+                            <h1 class="email-title">
+                                welcome, {{ first_name }}!
+                            </h1>
+
+                            <p class="email-paragraph">
+                                We're exited to have you joing
+                                <strong>Study-Grid</strong>
+                                Your account has been successfully created!
+                            </p>
+                            <p class="email-paragraph">
+                                You can now turn your study notes into
+                                interactive quizzes, test your knowledge,
+                                and track your learning progress.
+                            </p>
+
+                            <!-- Login Button -->
+                             <table align="center">
+                                <tr>
+                                    <td>
+                                        <a herf="{{ login_url }}" class="login-button">
+                                            Log In to study-Grid
+                                        </a>
+                                    </td>
+                                </tr>
+                             </table>
+                              <p class="email-paragraph">
+                                Thank you for choosing Study-Grid.
+                                We look forward to helping you reach
+                                your learning goals!
+                            </p>
+
+                            <p class="signature">
+                                Happy learning,<br>
+                                <strong>The Study-Grid Team</strong>
+                            </p>
+
+                        </td>
+                     </tr>
+
+                     <!-- Footer -->
+                      <tr>
+                        <td class="email-footer">
+                            <p class="footer-text">
+                                © 2026 Study-Grid. All rights reserved.
+                            </p>
+
+                            <p class="footer-note">
+                                This email was sent because you created
+                                a Study-Grid account.
+                            </p>
+                        </td>
+                      </tr>
+                </table>
+            </td>
+        </tr>
+
+    </table>    
+</body>
+</html>
