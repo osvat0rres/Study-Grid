@@ -137,12 +137,10 @@ class QuizViewSet(viewsets.ModelViewSet):
             )
             
             for question_data in questions_data:
-                # Get the AI's correct answer
                 correct_answer = question_data["correct_answer"].strip()
-
                 choices = question_data["choices"]
 
-                # Check whether the AI returned A, B, C, or D
+                # Check whether the AI returned A, B, C, or D.
                 letter_match = re.match(
                     r"^\s*([A-D])(?:\s*[:.)-]\s*|\s+|$)(.*)$",
                     correct_answer,
@@ -155,9 +153,13 @@ class QuizViewSet(viewsets.ModelViewSet):
 
                     answer_index = ["A", "B", "C", "D"].index(answer_letter)
 
+                    if answer_index >= len(choices):
+                        raise ValueError(
+                            f"Answer letter {answer_letter} has no matching choice."
+                        )
+
                     selected_choice = choices[answer_index]
 
-                    # If the AI included answer text, verify that it matches the choice.
                     if (
                         answer_text
                         and normalize_answer(answer_text)
@@ -166,8 +168,7 @@ class QuizViewSet(viewsets.ModelViewSet):
                         raise ValueError(
                             f"AI answer letter and answer text do not match. "
                             f"Answer: {correct_answer!r}. "
-                            f"Selected choice: {selected_choice!r}. "
-                            f"Question: {question_data['question_text']}"
+                            f"Selected choice: {selected_choice!r}."
                         )
 
                     correct_answer = selected_choice
@@ -190,29 +191,41 @@ class QuizViewSet(viewsets.ModelViewSet):
                         raise ValueError(
                             f"Question has {len(matching_choices)} matching correct answers. "
                             f"Correct answer: {correct_answer!r}. "
-                            f"Choices: {choices!r}. "
-                            f"Question: {question_data['question_text']}"
+                            f"Choices: {choices!r}."
                         )
 
                     correct_answer = matching_choices[0]
-               
-                      
+
+                # Normalize choices AFTER resolving the correct answer.
+                normalized_correct_answer = normalize_answer(correct_answer)
+
+                normalized_choices = [
+                    normalize_answer(choice)
+                    for choice in choices
+                ]
+
+                # Create the question.
                 question = Question.objects.create(
                     quiz=quiz,
                     question_text=question_data["question_text"],
                     explanation=question_data["explanation"],
                 )
 
+                # Create each choice exactly once.
                 for choice_text, normalized_choice in zip(
-                    question_data["choices"],
+                    choices,
                     normalized_choices,
                 ):
                     Choice.objects.create(
                         question=question,
                         choice_text=choice_text,
-                        is_correct=(normalized_choice == correct_answer),
+                        is_correct=(
+                            normalized_choice == normalized_correct_answer
+                        ),
                     )
 
+            
+                
         return Response(
             QuizSerializer(quiz, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
