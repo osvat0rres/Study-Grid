@@ -137,34 +137,66 @@ class QuizViewSet(viewsets.ModelViewSet):
             )
             
             for question_data in questions_data:
-                
-                #Normalize the AI's correct answer
-                correct_answer = normalize_answer(
-                    question_data["correct_answer"]
+                # Get the AI's correct answer
+                correct_answer = question_data["correct_answer"].strip()
+
+                choices = question_data["choices"]
+
+                # Check whether the AI returned A, B, C, or D
+                letter_match = re.match(
+                    r"^\s*([A-D])(?:\s*[:.)-]\s*|\s+|$)(.*)$",
+                    correct_answer,
+                    re.IGNORECASE
                 )
-                
-               # Normalize all four choices
-                normalized_choices = [
-                    normalize_answer(choice)
-                    for choice in question_data["choices"]
-                ]
-                
-                # Make sure exactly one choice matches
-                matching_choices = [
-                    choice
-                    for choice, normalized in zip(
-                        question_data["choices"],
-                        normalized_choices,
-                    )
-                    if normalized == correct_answer
-                ]
-                
-                if len(matching_choices) != 1:
-                    raise ValueError(
-                        f"Question has {len(matching_choices)} matching correct answers."
-                        f"Question: {question_data['question_text']}"
-                    )
-                
+
+                if letter_match:
+                    answer_letter = letter_match.group(1).upper()
+                    answer_text = letter_match.group(2).strip()
+
+                    answer_index = ["A", "B", "C", "D"].index(answer_letter)
+
+                    selected_choice = choices[answer_index]
+
+                    # If the AI included answer text, verify that it matches the choice.
+                    if (
+                        answer_text
+                        and normalize_answer(answer_text)
+                        != normalize_answer(selected_choice)
+                    ):
+                        raise ValueError(
+                            f"AI answer letter and answer text do not match. "
+                            f"Answer: {correct_answer!r}. "
+                            f"Selected choice: {selected_choice!r}. "
+                            f"Question: {question_data['question_text']}"
+                        )
+
+                    correct_answer = selected_choice
+
+                else:
+                    normalized_answer = normalize_answer(correct_answer)
+
+                    normalized_choices = [
+                        normalize_answer(choice)
+                        for choice in choices
+                    ]
+
+                    matching_choices = [
+                        choice
+                        for choice, normalized in zip(choices, normalized_choices)
+                        if normalized == normalized_answer
+                    ]
+
+                    if len(matching_choices) != 1:
+                        raise ValueError(
+                            f"Question has {len(matching_choices)} matching correct answers. "
+                            f"Correct answer: {correct_answer!r}. "
+                            f"Choices: {choices!r}. "
+                            f"Question: {question_data['question_text']}"
+                        )
+
+                    correct_answer = matching_choices[0]
+               
+                      
                 question = Question.objects.create(
                     quiz=quiz,
                     question_text=question_data["question_text"],
