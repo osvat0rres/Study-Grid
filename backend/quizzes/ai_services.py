@@ -294,7 +294,7 @@ def generate_quiz_questions_once(source_text, num_questions, previous_questions=
                 "options": {
                     "temperature": 0.7, #Increase more consistent output with less randomness
                     "repeat_penalty": 1.15, # Discourage repititive genration
-                    "num_predict": 8192, # Sets a maxumin of 8192 generated tokens
+                    "num_predict": min(8192, max(1024, num_questions * 300)), # Sets a maxumin of 8192 generated tokens
                 },
             },
             timeout=300,
@@ -321,6 +321,18 @@ def generate_quiz_questions_once(source_text, num_questions, previous_questions=
     # Parse Ollama's response.
     try:
         response_data = response.json()
+        # Display Ollama performance metrics.
+        total_time = response_data.get("total_duration", 0) / 1_000_000_000
+        load_time = response_data.get("load_duration", 0) / 1_000_000_000
+        prompt_time = response_data.get("prompt_eval_duration", 0) / 1_000_000_000
+        generation_time = response_data.get("eval_duration", 0) / 1_000_000_000
+
+        print(f"Total Ollama time: {total_time:.2f} seconds")
+        print(f"Model loading time: {load_time:.2f} seconds")
+        print(f"Prompt processing time: {prompt_time:.2f} seconds")
+        print(f"Question generation time: {generation_time:.2f} seconds")
+        print(f"Prompt tokens: {response_data.get('prompt_eval_count', 0)}")
+        print(f"Generated tokens: {response_data.get('eval_count', 0)}")
     except ValueError as exc:
         raise RuntimeError(
             "Ollama returned a response that was not valid JSON."
