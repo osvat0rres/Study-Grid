@@ -25,7 +25,8 @@ class UserSerializer(serializers.ModelSerializer):
             email=validated_data.get("email", ""),
             password=validated_data["password"],
         )
-    
+        
+    # This will check if there is an email or username already  taken    
     def validate_username(self, value):
         if User.objects.filter(username=value).exists():
             raise serializers.ValidationError(
