@@ -173,3 +173,18 @@ configured Django to use Gamil SMTP
 For now Gmail sends the email synchronously, meaning the registration waits for Gmail to respond.
 As Study-Grid grows, we can moved email delivery into backgrouns task using Celery so registration 
 remians fast even when Gmail is slow
+
+
+Activte source vertial enviroment on mac
+    - source env/bin/activate
+
+Understading the Dockerfile 
+    - FROM: select python base image
+    - WORKDIR: Creates the working directory
+    - COPY: Copies roject file into the image
+    - RUN: Execute command during image building
+    - EXPOSE: Dcument the container port
+    - CMD: Starts the application
+
+.dockerignore
+    - thid file prevents docker from copying your vertual enviroment, secrets, and unnecessary file into the image
