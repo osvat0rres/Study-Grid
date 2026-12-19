@@ -86,12 +86,12 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # CHANGE THE PASSWAORD BEFORE YOU COMMIT
 DATABASES = {
     'default': {
-        "ENGINE": 'django.db.backends.postgresql',
-        "NAME": "study_quiz_db",
-        "USER": "postgres",
-        "PASSWORD":"Aarontorres3108!",
-        "HOST": "localhost",
-        "PORT": "5432"
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'study_quiz_db',
+        'USER': 'study_grid_user',
+        'PASSWORD': 'Aarontorres3108!',
+        'HOST': 'localhost',
+        'PORT': '5432',
     }
 }
 
