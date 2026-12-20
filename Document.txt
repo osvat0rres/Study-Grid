@@ -188,3 +188,7 @@ Understading the Dockerfile
 
 .dockerignore
     - thid file prevents docker from copying your vertual enviroment, secrets, and unnecessary file into the image
+
+
+To buid frontend docker
+    - docker build -t study-grid-frontend:1.0 .
