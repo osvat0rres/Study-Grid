@@ -9,9 +9,16 @@ import os
 
 
 
-OLLAMA_URL = "http://host.docker.internal:11434/api/chat"
-#This identifies the AI model that was downloaded
-OLLAMA_MODEL = "qwen3:4b"
+# This cominicates with the Ollame
+OLLAMA_URL = os.getenv(
+    "OLLAMA_URL",
+    "http://localhost:11434/api/chat"
+)
+
+OLLAMA_MODEL = os.getenv(
+    "OLLAMA_MODEL",
+    "qwen3:4b"
+)
 
 # The following two functions are to detect question sthat are almost identical
 
