@@ -20,7 +20,7 @@ COPY requirements.txt .
 
 
 # Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --retries 10 --timeout 120 -r requirements.txt
 
 # Copy the Django project
 COPY . .
