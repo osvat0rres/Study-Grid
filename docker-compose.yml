@@ -1,0 +1,23 @@
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: study-grid-backend:1.0
+    container_name: study-grid-backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: study-grid-frontend:1.0
+    container_name: study-grid-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped

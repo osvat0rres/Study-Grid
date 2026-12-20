@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { data, Link, useNavigate } from "react-router-dom";
+import {  Link, useNavigate } from "react-router-dom";
 import { logoutUser, getCurrentUser } from "../../auth";
 import "./dashboard.css";
 import api from "../../api";

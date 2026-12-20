@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://127.0.0.1:8000/api/",
+    baseURL: "http://localhost:8000/api/",
 });
 
 // Attach the access token only to protected API requests
@@ -61,7 +61,7 @@ api.interceptors.response.use(
             try {
                 // Ask Django for a new access token
                 const response = await axios.post(
-                    "http://127.0.0.1:8000/api/users/token/refresh/",
+                    "http://localhost:8000/api/users/token/refresh/",
                     {
                         refresh: refreshToken,
                     }

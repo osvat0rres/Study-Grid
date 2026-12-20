@@ -192,3 +192,16 @@ Understading the Dockerfile
 
 To buid frontend docker
     - docker build -t study-grid-frontend:1.0 .
+
+
+undestandig docker-compose.yml
+    - backend: Runs Django applciation 
+    - frontenf: Runs React applciation 
+    - build: Tell Docker where each Docker file is
+    - ports: Makes the applciation accessible from the mac
+    - env_file: Loads the backend enviroment variables
+    - depends_on: starts the backend before the frontend
+    - restart : Restarts a container if it starts unexectadly
+
+To start both Docker services:
+    - docker compose up --build
