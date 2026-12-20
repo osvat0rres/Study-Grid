@@ -90,7 +90,7 @@ DATABASES = {
         'NAME': 'study_quiz_db',
         'USER': 'study_grid_user',
         'PASSWORD': 'Aarontorres3108!',
-        'HOST': 'localhost',
+        'HOST': 'host.docker.internal',
         'PORT': '5432',
     }
 }

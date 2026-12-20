@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 
 
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
+OLLAMA_URL = "http://host.docker.internal:11434/api/chat"
 #This identifies the AI model that was downloaded
 OLLAMA_MODEL = "qwen3:4b"
 
