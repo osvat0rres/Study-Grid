@@ -209,3 +209,10 @@ To start both Docker services:
 
 To start both Docekr cantainer (make sure Docker app is running):
     - docker ps
+
+
+Your daily Study-Grid commands
+    - stop everything: docker compose down
+    - Starts everything: docker compose up -d
+    - Check conatiener: docker compose ps
+    - Watch backend logs: docker compose logs -f backend
