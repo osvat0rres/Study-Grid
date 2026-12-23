@@ -216,3 +216,5 @@ Your daily Study-Grid commands
     - Starts everything: docker compose up -d
     - Check conatiener: docker compose ps
     - Watch backend logs: docker compose logs -f backend
+    - To make sure Ollama is running: open -a Ollama
+    - http://localhost:3000
