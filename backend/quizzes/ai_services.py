@@ -96,10 +96,30 @@ def is_duplicate_questions(new_questions, previous_questions, threshold=0.75):
 
 def normalize_answer(text):
     """
-    Normalize an answer by ignoring capitalization
-    and unnecessary whitespace while preserving symbols.
+    Normalize answers for comparison.
+    Ignores capitalization, whitespace, and surrounding punctuation.
     """
-    return re.sub(r"\s+", " ", text.casefold()).strip()
+
+    if not isinstance(text, str):
+        return ""
+
+    text = text.casefold().strip()
+
+    # Remove common introductory phrases.
+   
+    text = re.sub(
+        r"^(?:it['’]s|it is|the answer is|the correct answer is)\s+",
+        "",
+        text
+    )
+
+    # Normalize whitespace.
+    text = re.sub(r"\s+", " ", text)
+
+    # Remove punctuation at the beginning and end.
+    text = text.strip(" .,!?:;-")
+
+    return text
 
 
 
@@ -536,45 +556,44 @@ def generate_quiz_questions_once(source_text, num_questions, previous_questions=
 
         return questions
 
-def generate_quiz_questions(source_text, previous_questions=None):
-    '''
-        Generate a quiz and retry if the AI produces invalid questions
-    '''
-    
-    # previous_questions recevives the questions retrived from PostgresQL
-    # None means no prvious questions were provided
-    # We use an empty list fro the first quiz generation
+def generate_quiz_questions(source_text, num_questions=5, previous_questions=None):
+    """
+    Generate a quiz and retry if the AI produces invalid questions.
+    """
+
     if previous_questions is None:
         previous_questions = []
-    
-    # Validate the study notes
-    if not isinstance(source_text,str) or not source_text.strip():
-        raise ValueError("The study notes do not containe any text ")
-    
-    # Automatically determine the number of questions
-    num_questions = get_questions_count(source_text)
+
+    if not isinstance(source_text, str) or not source_text.strip():
+        raise ValueError("The study notes do not contain any text.")
+
+    if not isinstance(num_questions, int) or not 1 <= num_questions <= 20:
+        raise ValueError("The number of questions must be between 1 and 20.")  
     
     word_count = len(source_text.split())
     
     print(f"Study notes contain {word_count} words.")
-    print(f"Generating {num_questions} questions.")
+    print(f"Generating {num_questions} questions. ")
     
     max_attempts = 3
     last_error = None
     
-    for attempts in range(1, max_attempts + 1):
-        
+    for attempts in range(1, max_attempts + 1 ):
         try:
             print(f"Quiz generation attempt {attempts}/{max_attempts}")
             
             return generate_quiz_questions_once(
-                source_text, num_questions, previous_questions
+                source_text, 
+                num_questions,
+                previous_questions
             )
+            
         except RuntimeError as exc:
+            
             last_error = exc
-            print(f"Quiz generation attempt {attempts} failed: {exc}")
+            print(f"Quiz genaration attempts {attempts} failed: {exc}")      
     
     raise RuntimeError(
-        f"Quiz generation failed after {max_attempts} attempts. "
+        f"Quiz generation failed after {max_attempts} attempts."
         f"Last error: {last_error}"
-    )
+    )  

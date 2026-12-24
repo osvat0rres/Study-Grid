@@ -11,7 +11,6 @@ from documents.models import Document
 from .models import Quiz, Question, Choice, QuizAttempt, QuizAttemptAnswer
 from .serializers import QuizSerializer, QuizAttemptSerializer, QuizAttemptReviewSerializer
 from .ai_services import generate_quiz_questions
-
 from django.db import transaction
 from django.shortcuts  import get_object_or_404
 
@@ -119,7 +118,10 @@ class QuizViewSet(viewsets.ModelViewSet):
         # Ask Ollama to generate the questions.
         try:
             questions_data = generate_quiz_questions(
-                source_text)
+                source_text,
+                num_questions,
+                previous_questions
+            )
         except (ValueError, RuntimeError) as exc:
             return Response(
                 {"error": str(exc)},
