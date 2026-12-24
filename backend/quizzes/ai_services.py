@@ -108,7 +108,7 @@ def normalize_answer(text):
     # Remove common introductory phrases.
    
     text = re.sub(
-        r"^(?:it['’]s|it is|the answer is|the correct answer is)\s+",
+        r"^(?:yes,\s*)?(?:it['’]s|it is|the answer is|the correct answer is)\s*[:,-]?\s*",
         "",
         text
     )
