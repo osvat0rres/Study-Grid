@@ -144,7 +144,7 @@ class QuizViewSet(viewsets.ModelViewSet):
 
                 # Check whether the AI returned A, B, C, or D.
                 letter_match = re.match(
-                    r"^\s*([A-D])(?:\s*[:.)-]\s*|\s+|$)(.*)$",
+                    r"^\s*([A-D])(?:\s*[:.)-]\s*|$)(.*)$",
                     correct_answer,
                     re.IGNORECASE
                 )
